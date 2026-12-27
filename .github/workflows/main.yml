@@ -1,0 +1,12 @@
+{
+"name": "Build IPA",
+"on": "workflow_dispatch",
+"jobs": {"build": {"runs-on": "macos-latest", "steps": [
+{"uses": "actions/checkout@v4"},
+{"run": "unzip -o TakeRoom.zip"},
+{"run": "brew install xcodegen && xcodegen generate"},
+{"run": "xcodebuild -project TakeRoom.xcodeproj -target TakeRoom -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build"},
+{"run": "mkdir Payload && cp -R out/Release-iphoneos/TakeRoom.app Payload/ && zip -qr TakeRoom.ipa Payload"},
+{"uses": "actions/upload-artifact@v4", "with": {"name": "TakeRoom-ipa", "path": "TakeRoom.ipa"}}
+]}}
+}
